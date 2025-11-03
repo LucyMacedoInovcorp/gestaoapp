@@ -169,15 +169,15 @@ const empresaItem = {
       <SidebarContent>
       <!-- Menus Principais -->
       <SidebarGroup>
-        <SidebarGroupLabel>Menus</SidebarGroupLabel>
+        <SidebarGroupLabel>Sistema de Gestão</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
             <SidebarMenuItem v-for="item in menuItems" :key="item.title">
               <SidebarMenuButton asChild>
-                <a :href="item.url">
+                <router-link :to="item.url">
                   <component :is="item.icon" />
                   <span>{{ item.title }}</span>
-                </a>
+                </router-link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             
@@ -192,10 +192,10 @@ const empresaItem = {
               <SidebarMenuSub v-if="financeiroOpen">
                 <SidebarMenuSubItem v-for="subItem in financeiroItems" :key="subItem.title">
                   <SidebarMenuSubButton asChild>
-                    <a :href="subItem.url">
+                    <router-link :to="subItem.url">
                       <component :is="subItem.icon" />
                       <span>{{ subItem.title }}</span>
-                    </a>
+                    </router-link>
                   </SidebarMenuSubButton>
                 </SidebarMenuSubItem>
               </SidebarMenuSub>
@@ -222,10 +222,10 @@ const empresaItem = {
               <SidebarMenuSub v-if="gestaoAcessosOpen">
                 <SidebarMenuSubItem v-for="subItem in gestaoAcessosItems" :key="subItem.title">
                   <SidebarMenuSubButton asChild>
-                    <a :href="subItem.url">
+                    <router-link :to="subItem.url">
                       <component :is="subItem.icon" />
                       <span>{{ subItem.title }}</span>
-                    </a>
+                    </router-link>
                   </SidebarMenuSubButton>
                 </SidebarMenuSubItem>
               </SidebarMenuSub>
@@ -242,10 +242,10 @@ const empresaItem = {
               <SidebarMenuSub v-if="configuracoesOpen">
                 <SidebarMenuSubItem v-for="subItem in configuracoesItems" :key="subItem.title">
                   <SidebarMenuSubButton asChild>
-                    <a :href="subItem.url">
+                    <router-link :to="subItem.url">
                       <component :is="subItem.icon" />
                       <span>{{ subItem.title }}</span>
-                    </a>
+                    </router-link>
                   </SidebarMenuSubButton>
                 </SidebarMenuSubItem>
               </SidebarMenuSub>
@@ -260,10 +260,10 @@ const empresaItem = {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <a :href="empresaItem.url">
+                <router-link :to="empresaItem.url">
                   <component :is="empresaItem.icon" />
                   <span>{{ empresaItem.title }}</span>
-                </a>
+                </router-link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -278,13 +278,8 @@ const empresaItem = {
         <h1 class="text-lg font-semibold">Sistema de Gestão</h1>
       </div>
     </header>
-    <div class="flex flex-1 flex-col gap-4 p-4 pt-0">
-      <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-        <div class="aspect-video rounded-xl bg-muted/50 p-4">
-          <h2 class="text-lg font-medium">Bem-vindo</h2>
-          <p class="text-sm text-muted-foreground">Selecione uma opção no menu lateral.</p>
-        </div>
-      </div>
+    <div class="flex-1 flex flex-col gap-4 p-4 pt-0">
+      <router-view />
     </div>
   </SidebarInset>
   </SidebarProvider>
