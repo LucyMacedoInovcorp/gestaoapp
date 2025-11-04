@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { EntidadesService } from '@/data/entidades'
+import { ContactosService } from '@/data/contactos'
 import { TipoEntidade, type Entidade } from '@/types/entidades'
 
 const entidades = ref<Entidade[]>([])
@@ -9,14 +10,17 @@ const loading = ref(true)
 const totalClientes = ref(0)
 const totalFornecedores = ref(0)
 const totalEntidades = ref(0)
+const totalContactos = ref(0)
 
 onMounted(async () => {
   try {
     entidades.value = await EntidadesService.getAll()
+    const contactos = await ContactosService.getAll()
     
     totalEntidades.value = entidades.value.length
     totalClientes.value = entidades.value.filter(e => e.tipo.includes(TipoEntidade.CLIENTE)).length
     totalFornecedores.value = entidades.value.filter(e => e.tipo.includes(TipoEntidade.FORNECEDOR)).length
+    totalContactos.value = contactos.length
     
   } catch (error) {
     console.error('Erro ao carregar dados:', error)
@@ -64,6 +68,15 @@ onMounted(async () => {
           </div>
         </div>
       </div>
+      
+      <div class="rounded-lg border p-6">
+        <div class="flex items-center space-x-2">
+          <div class="space-y-2">
+            <p class="text-sm font-medium text-muted-foreground">Contactos</p>
+            <p class="text-2xl font-bold">{{ loading ? '-' : totalContactos }}</p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Ações Rápidas -->
@@ -86,6 +99,15 @@ onMounted(async () => {
           <div class="mb-2 text-2xl">🚚</div>
           <h3 class="font-medium">Gerir Fornecedores</h3>
           <p class="text-sm text-muted-foreground">Ver e gerir fornecedores</p>
+        </router-link>
+        
+        <router-link
+          to="/contactos"
+          class="flex flex-col items-center justify-center rounded-lg border p-6 text-center hover:bg-accent transition-colors"
+        >
+          <div class="mb-2 text-2xl">📞</div>
+          <h3 class="font-medium">Gerir Contactos</h3>
+          <p class="text-sm text-muted-foreground">Ver e gerir contactos</p>
         </router-link>
         
         <router-link

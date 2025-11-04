@@ -24,7 +24,7 @@ const routes = [
   {
     path: '/contactos',
     name: 'Contactos',
-    component: () => import('@/pages/PlaceholderPage.vue')
+    component: () => import('@/pages/ContactosPage.vue')
   },
   {
     path: '/propostas',
