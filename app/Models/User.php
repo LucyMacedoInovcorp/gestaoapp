@@ -6,11 +6,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Permission\Traits\HasRoles;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
+use App\Models\GrupoPermissoes;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasRoles, LogsActivity, TwoFactorAuthenticatable;
 
     /**
      * The attributes that are mass assignable.
@@ -21,6 +26,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'telemovel',
+        'grupo_permissoes_id',
+        'estado',
     ];
 
     /**
@@ -43,6 +51,26 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'estado' => 'string',
         ];
+    }
+
+    /**
+     * Grupo de permissões associado ao utilizador
+     */
+    public function grupoPermissoes()
+    {
+        return $this->belongsTo(GrupoPermissoes::class, 'grupo_permissoes_id');
+    }
+
+    /**
+     * Configuração do Activity Log
+     */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['name', 'email', 'telemovel', 'estado'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
     }
 }

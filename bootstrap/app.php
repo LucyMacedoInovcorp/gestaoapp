@@ -17,6 +17,13 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\HandleCors::class,
         ]);
         
+        // Adicionar sessão e CORS ao middleware api
+        $middleware->api(prepend: [
+            \Illuminate\Cookie\Middleware\EncryptCookies::class,
+            \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+            \Illuminate\Session\Middleware\StartSession::class,
+        ]);
+        
         $middleware->api(append: [
             \App\Http\Middleware\HandleCors::class,
         ]);

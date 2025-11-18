@@ -2,9 +2,12 @@
 import { ref, onMounted } from 'vue'
 import { EntidadesService } from '@/data/entidades'
 import { ContactosService } from '@/data/contactos'
+import { empresaService } from '@/services/empresaService'
 import { TipoEntidade, type Entidade } from '@/types/entidades'
+import type { EmpresaResponse } from '@/types/empresa'
 
 const entidades = ref<Entidade[]>([])
+const empresa = ref<EmpresaResponse | null>(null)
 const loading = ref(true)
 
 const totalClientes = ref(0)
@@ -14,8 +17,14 @@ const totalContactos = ref(0)
 
 onMounted(async () => {
   try {
-    entidades.value = await EntidadesService.getAll()
-    const contactos = await ContactosService.getAll()
+    const [entidadesData, contactos, empresaData] = await Promise.all([
+      EntidadesService.getAll(),
+      ContactosService.getAll(),
+      empresaService.getEmpresa()
+    ])
+    
+    entidades.value = entidadesData
+    empresa.value = empresaData
     
     totalEntidades.value = entidades.value.length
     totalClientes.value = entidades.value.filter(e => e.tipo.includes(TipoEntidade.CLIENTE)).length
@@ -32,11 +41,17 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-6">
-    <!-- Cabeçalho -->
-    <div>
-      <h1 class="text-3xl font-bold tracking-tight">Dashboard</h1>
-      <p class="text-muted-foreground">
-        Bem-vindo ao sistema de gestão. Aqui encontra um resumo da sua atividade.
+    <!-- Cabeçalho com Logo -->
+    <div class="flex flex-col items-center space-y-4">
+      <div class="flex justify-center">
+        <img 
+          :src="empresa?.logotipo_url || '/assets/images/techhardware-pro-logo-hd.svg'" 
+          :alt="empresa?.nome || 'TechHardware Pro'" 
+          class="h-32 w-auto drop-shadow-lg hover:scale-105 transition-transform duration-300"
+        />
+      </div>
+      <p class="text-muted-foreground text-center max-w-2xl">
+        Bem-vindo ao TechHardware Pro. Aqui encontra um resumo da sua atividade de vendas de hardware tecnológico.
       </p>
     </div>
 

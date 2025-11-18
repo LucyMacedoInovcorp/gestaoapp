@@ -21,7 +21,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 
 import { TipoEntidade, EstadoEntidade, type Entidade, type EntidadeFilters } from '@/types/entidades'
-import { Search, Plus, Edit, Trash2, Eye } from 'lucide-vue-next'
+import { Search, Plus, Edit, Trash2 } from 'lucide-vue-next'
 
 // Props
 interface Props {
@@ -31,7 +31,6 @@ interface Props {
   onAdd: () => void
   onEdit: (entidade: Entidade) => void
   onDelete: (entidade: Entidade) => void
-  onView: (entidade: Entidade) => void
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -146,18 +145,17 @@ const clearFilters = () => {
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
         <h2 class="text-2xl font-bold tracking-tight">
-          {{ tipoFiltro === TipoEntidade.CLIENTE ? 'Clientes' : 
-             tipoFiltro === TipoEntidade.FORNECEDOR ? 'Fornecedores' : 'Entidades' }}
+          Clientes/Fornecedores
         </h2>
         <p class="text-muted-foreground">
-          Gerir {{ tipoFiltro === TipoEntidade.CLIENTE ? 'clientes' : 
-                   tipoFiltro === TipoEntidade.FORNECEDOR ? 'fornecedores' : 'entidades' }} da empresa
+          Gerir clientes/fornecedores da empresa
         </p>
       </div>
       
       <Button @click="onAdd" class="flex items-center gap-2">
         <Plus class="h-4 w-4" />
-        Nova Entidade
+        {{ tipoFiltro === TipoEntidade.CLIENTE ? 'Novo Cliente' : 
+           tipoFiltro === TipoEntidade.FORNECEDOR ? 'Novo Fornecedor' : 'Nova Entidade' }}
       </Button>
     </div>
 
@@ -177,14 +175,14 @@ const clearFilters = () => {
       <!-- Filtro por tipo (apenas se não houver filtro fixo) -->
       <div v-if="!tipoFiltro" class="w-full sm:w-48">
         <Select 
-          :model-value="filters.tipo || ''"
-          @update:model-value="(value) => filters.tipo = value ? value as TipoEntidade : undefined"
+          :model-value="filters.tipo || 'todos'"
+          @update:model-value="(value) => filters.tipo = value === 'todos' ? undefined : value as TipoEntidade"
         >
           <SelectTrigger>
             <SelectValue placeholder="Filtrar por tipo" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">Todos os tipos</SelectItem>
+            <SelectItem value="todos">Todos os tipos</SelectItem>
             <SelectItem :value="TipoEntidade.CLIENTE">Cliente</SelectItem>
             <SelectItem :value="TipoEntidade.FORNECEDOR">Fornecedor</SelectItem>
           </SelectContent>
@@ -194,14 +192,14 @@ const clearFilters = () => {
       <!-- Filtro por estado -->
       <div class="w-full sm:w-48">
         <Select 
-          :model-value="filters.estado || ''"
-          @update:model-value="(value) => filters.estado = value ? value as EstadoEntidade : undefined"
+          :model-value="filters.estado || 'todos'"
+          @update:model-value="(value) => filters.estado = value === 'todos' ? undefined : value as EstadoEntidade"
         >
           <SelectTrigger>
             <SelectValue placeholder="Filtrar por estado" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">Todos os estados</SelectItem>
+            <SelectItem value="todos">Todos os estados</SelectItem>
             <SelectItem :value="EstadoEntidade.ATIVO">Ativo</SelectItem>
             <SelectItem :value="EstadoEntidade.INATIVO">Inativo</SelectItem>
           </SelectContent>
@@ -288,14 +286,6 @@ const clearFilters = () => {
             </TableCell>
             <TableCell class="text-right">
               <div class="flex justify-end gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  @click="onView(entidade)"
-                  class="h-8 w-8 p-0"
-                >
-                  <Eye class="h-4 w-4" />
-                </Button>
                 <Button
                   variant="ghost"
                   size="sm"

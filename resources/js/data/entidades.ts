@@ -1,5 +1,5 @@
 import entidadeApiService from '../services/entidadeApiService'
-import type { Entidade } from '@/types/entidades'
+import type { Entidade, EntidadeFormData } from '@/types/entidades'
 import { TipoEntidade, ConsentimentoRGPD } from '@/types/entidades'
 
 /**
@@ -114,29 +114,67 @@ export class EntidadesService {
   /**
    * Atualiza entidade existente
    */
-  static async update(id: number, data: Partial<Entidade>): Promise<Entidade> {
+  static async update(id: number, data: Partial<Entidade> | EntidadeFormData): Promise<Entidade> {
+    console.log('🔄 EntidadesService.update chamado')
+    console.log('📊 ID:', id)
+    console.log('📋 Data:', data)
+    
     // Adaptar dados para o formato da API
     const apiData: any = {}
     
-    if (data.tipo !== undefined) apiData.tipo = data.tipo
-    if (data.nif !== undefined) apiData.nif = data.nif
-    if (data.nome !== undefined) apiData.nome = data.nome
-    if (data.morada !== undefined) apiData.morada = data.morada
-    if (data.codigoPostal !== undefined) apiData.codigo_postal = data.codigoPostal
-    if (data.localidade !== undefined) apiData.localidade = data.localidade
-    if (data.paisId !== undefined) apiData.pais_id = data.paisId
-    if (data.telefone !== undefined) apiData.telefone = data.telefone
-    if (data.telemovel !== undefined) apiData.telemovel = data.telemovel
-    if (data.website !== undefined) apiData.website = data.website
-    if (data.email !== undefined) apiData.email = data.email
-    if (data.consentimentoRGPD !== undefined) {
-      apiData.consentimento_rgpd = data.consentimentoRGPD === ConsentimentoRGPD.SIM ? 'sim' : 'nao'
+    // Verificar se é EntidadeFormData (tem propriedades específicas do formulário)
+    const isFormData = 'codigoPostal' in data && 'paisId' in data && 'consentimentoRGPD' in data
+    
+    if (isFormData) {
+      // Dados do formulário - adaptação direta
+      const formData = data as EntidadeFormData
+      
+      apiData.tipo = formData.tipo
+      apiData.nif = formData.nif
+      apiData.nome = formData.nome
+      apiData.morada = formData.morada
+      apiData.codigo_postal = formData.codigoPostal
+      apiData.localidade = formData.localidade
+      apiData.pais_id = formData.paisId
+      apiData.telefone = formData.telefone || ''
+      apiData.telemovel = formData.telemovel || ''
+      apiData.website = formData.website || ''
+      apiData.email = formData.email || ''
+      apiData.consentimento_rgpd = formData.consentimentoRGPD === ConsentimentoRGPD.SIM ? 'sim' : 'nao'
+      apiData.observacoes = formData.observacoes || ''
+      apiData.estado = formData.estado
+    } else {
+      // Dados de entidade parcial - manter lógica anterior
+      const entidadeData = data as Partial<Entidade>
+      
+      if (entidadeData.tipo !== undefined) apiData.tipo = entidadeData.tipo
+      if (entidadeData.nif !== undefined) apiData.nif = entidadeData.nif
+      if (entidadeData.nome !== undefined) apiData.nome = entidadeData.nome
+      if (entidadeData.morada !== undefined) apiData.morada = entidadeData.morada
+      if (entidadeData.codigoPostal !== undefined) apiData.codigo_postal = entidadeData.codigoPostal
+      if (entidadeData.localidade !== undefined) apiData.localidade = entidadeData.localidade
+      if (entidadeData.paisId !== undefined) apiData.pais_id = entidadeData.paisId
+      if (entidadeData.telefone !== undefined) apiData.telefone = entidadeData.telefone
+      if (entidadeData.telemovel !== undefined) apiData.telemovel = entidadeData.telemovel
+      if (entidadeData.website !== undefined) apiData.website = entidadeData.website
+      if (entidadeData.email !== undefined) apiData.email = entidadeData.email
+      if (entidadeData.consentimentoRGPD !== undefined) {
+        apiData.consentimento_rgpd = entidadeData.consentimentoRGPD === ConsentimentoRGPD.SIM ? 'sim' : 'nao'
+      }
+      if (entidadeData.observacoes !== undefined) apiData.observacoes = entidadeData.observacoes
+      if (entidadeData.estado !== undefined) apiData.estado = entidadeData.estado
     }
-    if (data.observacoes !== undefined) apiData.observacoes = data.observacoes
-    if (data.estado !== undefined) apiData.estado = data.estado
 
-    const response = await entidadeApiService.atualizar(id.toString(), apiData)
-    return this.adaptApiToFrontend(response)
+    console.log('🌐 Dados para API:', apiData)
+    
+    try {
+      const response = await entidadeApiService.atualizar(id.toString(), apiData)
+      console.log('✅ Resposta da API:', response)
+      return this.adaptApiToFrontend(response)
+    } catch (error) {
+      console.error('❌ Erro no EntidadesService.update:', error)
+      throw error
+    }
   }
 
   /**

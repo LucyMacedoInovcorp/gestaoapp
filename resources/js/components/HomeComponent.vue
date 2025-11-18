@@ -1,12 +1,25 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 import { 
   Users, Truck, Phone, FileText, Calendar, ShoppingCart, 
-  ClipboardList, Building2, Banknote, CreditCard, 
+  Building2, Banknote, CreditCard, 
   Receipt, Archive, Shield, UserCheck, Settings, 
   Globe, Contact, Clock, Zap, Package, Calculator, 
-  FileCheck, ChevronRight, ChevronDown, Building
+  FileCheck, ChevronRight, ChevronDown, Building, LogOut, User, ShieldCheck
 } from "lucide-vue-next"
+import { empresaService } from '@/services/empresaService'
+import type { EmpresaResponse } from '@/types/empresa'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
 
 import {
   Sidebar,
@@ -25,10 +38,65 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 
+const router = useRouter()
+const authStore = useAuthStore()
+
 // Estados dos submenus
 const financeiroOpen = ref(false)
 const gestaoAcessosOpen = ref(false)
 const configuracoesOpen = ref(false)
+
+// Dados da empresa
+const empresa = ref<EmpresaResponse | null>(null)
+
+/**
+ * Carregar dados da empresa
+ */
+const carregarEmpresa = async () => {
+  try {
+    empresa.value = await empresaService.getEmpresa()
+  } catch (error) {
+    console.error('Erro ao carregar dados da empresa:', error)
+  }
+}
+
+/**
+ * Listener para recarregar empresa quando logo for atualizado
+ */
+const handleLogoAtualizado = () => {
+  carregarEmpresa()
+}
+
+// Adicionar listener quando componente for montado
+if (typeof window !== 'undefined') {
+  window.addEventListener('empresa-logo-atualizado', handleLogoAtualizado)
+}
+
+/**
+ * Fazer logout
+ */
+
+// Adicionar listener para evento de logo atualizado
+if (typeof window !== 'undefined') {
+  window.addEventListener('empresa-logo-atualizado', handleLogoAtualizado)
+}
+
+/**
+ * Fazer logout
+ */
+const handleLogout = async () => {
+  try {
+    await authStore.logout()
+    router.push({ name: 'Login' })
+  } catch (error) {
+    console.error('Erro ao fazer logout:', error)
+  }
+}
+
+// Carregar dados da empresa ao montar o componente
+onMounted(() => {
+  carregarEmpresa()
+})
 
 // Menu items principais
 const menuItems = [
@@ -58,14 +126,9 @@ const menuItems = [
     icon: Calendar,
   },
   {
-    title: "Encomendas - Clientes",
-    url: "/encomendas-clientes",
+    title: "Encomendas",
+    url: "/encomendas",
     icon: ShoppingCart,
-  },
-  {
-    title: "Encomendas - Fornecedores",
-    url: "/encomendas-fornecedores",
-    icon: ClipboardList,
   },
   {
     title: "Ordens de Trabalho",
@@ -87,8 +150,8 @@ const financeiroItems = [
     icon: Banknote,
   },
   {
-    title: "Faturas Fornecedores",
-    url: "/financeiro/faturas-fornecedores",
+    title: "Faturas Fornecedor",
+    url: "/faturas-fornecedor",
     icon: Receipt,
   },
 ]
@@ -114,10 +177,20 @@ const gestaoAcessosItems = [
     url: "/gestao-acessos/permissoes",
     icon: Shield,
   },
+  {
+    title: "Segurança (2FA)",
+    url: "/gestao-acessos/seguranca",
+    icon: ShieldCheck,
+  },
 ]
 
 // Submenu Configurações
 const configuracoesItems = [
+  {
+    title: "Empresa",
+    url: "/configuracoes/empresa",
+    icon: Building,
+  },
   {
     title: "Entidades - Países",
     url: "/configuracoes/entidades-paises",
@@ -155,12 +228,7 @@ const configuracoesItems = [
   },
 ]
 
-// Item Empresa
-const empresaItem = {
-  title: "Empresa",
-  url: "/empresa",
-  icon: Building,
-}
+
 </script>
 
 <template>
@@ -169,7 +237,15 @@ const empresaItem = {
       <SidebarContent>
       <!-- Menus Principais -->
       <SidebarGroup>
-        <SidebarGroupLabel>Sistema de Gestão</SidebarGroupLabel>
+        <SidebarGroupLabel>
+          <router-link 
+            to="/" 
+            class="cursor-pointer hover:text-primary transition-colors duration-200 flex items-center gap-2"
+            title="Voltar ao Dashboard"
+          >
+            🏠 TechHardware Pro
+          </router-link>
+        </SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
             <SidebarMenuItem v-for="item in menuItems" :key="item.title">
@@ -254,29 +330,50 @@ const empresaItem = {
         </SidebarGroupContent>
       </SidebarGroup>
       
-      <!-- Empresa -->
-      <SidebarGroup>
-        <SidebarGroupContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <router-link :to="empresaItem.url">
-                  <component :is="empresaItem.icon" />
-                  <span>{{ empresaItem.title }}</span>
-                </router-link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
+
     </SidebarContent>
   </Sidebar>
   <SidebarInset>
-    <header class="flex h-16 shrink-0 items-center gap-2">
-      <div class="flex items-center gap-2 px-4">
+    <header class="flex h-16 shrink-0 items-center gap-2 justify-between px-4">
+      <div class="flex items-center gap-2">
         <SidebarTrigger class="-ml-1" />
-        <h1 class="text-lg font-semibold">Sistema de Gestão</h1>
+        
+        <!-- Logotipo da Empresa -->
+        <div v-if="empresa?.logotipo_url" class="flex items-center gap-2">
+          <img 
+            :src="empresa.logotipo_url" 
+            :alt="empresa.nome"
+            class="h-8 w-auto object-contain"
+          />
+        </div>
+        
+        <!-- Nome da empresa ou título padrão -->
+        <h1 class="text-lg font-semibold">
+          {{ empresa?.nome || 'TechHardware Pro' }}
+        </h1>
       </div>
+
+      <!-- Menu de usuário -->
+      <DropdownMenu>
+        <DropdownMenuTrigger as-child>
+          <Button variant="ghost" size="icon" class="rounded-full">
+            <User class="h-5 w-5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" class="w-56">
+          <DropdownMenuLabel>
+            <div class="flex flex-col space-y-1">
+              <p class="text-sm font-medium">{{ authStore.user?.name }}</p>
+              <p class="text-xs text-muted-foreground">{{ authStore.user?.email }}</p>
+            </div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem @click="handleLogout" class="cursor-pointer">
+            <LogOut class="mr-2 h-4 w-4" />
+            <span>Sair</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
     <div class="flex-1 flex flex-col gap-4 p-4 pt-0">
       <router-view />

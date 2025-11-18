@@ -55,11 +55,6 @@ const handleEdit = (entidade: Entidade) => {
   showForm.value = true
 }
 
-const handleView = (entidade: Entidade) => {
-  // TODO: Implementar modal de visualização
-  console.log('Ver detalhes da entidade:', entidade)
-}
-
 const handleDelete = (entidade: Entidade) => {
   currentEntidade.value = entidade
   showDeleteConfirm.value = true
@@ -73,6 +68,7 @@ const confirmDelete = async () => {
     await loadEntidades()
     showDeleteConfirm.value = false
     currentEntidade.value = undefined
+    alert('✅ Cliente eliminado com sucesso!')
   } catch (error) {
     console.error('Erro ao eliminar entidade:', error)
     alert('Erro ao eliminar entidade. Tente novamente.')
@@ -84,9 +80,11 @@ const handleFormSubmit = async (data: EntidadeFormData) => {
     if (currentEntidade.value) {
       // Editar
       await EntidadesService.update(currentEntidade.value.id!, data)
+      alert('✅ Cliente atualizado com sucesso!')
     } else {
       // Criar novo
       await EntidadesService.create(data)
+      alert('✅ Cliente criado com sucesso!')
     }
     
     await loadEntidades()
@@ -113,7 +111,6 @@ const handleFormCancel = () => {
       :tipo-filtro="TipoEntidade.CLIENTE"
       @add="handleAdd"
       @edit="handleEdit"
-      @view="handleView"
       @delete="handleDelete"
     />
 

@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'GestãoApp'),
+    'name' => env('APP_NAME', 'TechHardware Pro'),
 
     /*
     |--------------------------------------------------------------------------

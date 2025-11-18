@@ -1,0 +1,35 @@
+<svg width="400" height="120" viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- Logo Icon - Gear with Tech Elements -->
+  <g transform="translate(20,20)">
+    <!-- Main Gear Circle -->
+    <circle cx="40" cy="40" r="32" fill="none" stroke="#dc2626" stroke-width="4"/>
+    
+    <!-- Gear Teeth -->
+    <rect x="36" y="4" width="8" height="8" fill="#dc2626"/>
+    <rect x="56" y="12" width="8" height="8" fill="#dc2626" transform="rotate(45 60 16)"/>
+    <rect x="68" y="36" width="8" height="8" fill="#dc2626"/>
+    <rect x="56" y="60" width="8" height="8" fill="#dc2626" transform="rotate(-45 60 64)"/>
+    <rect x="36" y="68" width="8" height="8" fill="#dc2626"/>
+    <rect x="16" y="60" width="8" height="8" fill="#dc2626" transform="rotate(45 20 64)"/>
+    <rect x="4" y="36" width="8" height="8" fill="#dc2626"/>
+    <rect x="16" y="12" width="8" height="8" fill="#dc2626" transform="rotate(-45 20 16)"/>
+    
+    <!-- Inner Circle -->
+    <circle cx="40" cy="40" r="16" fill="none" stroke="#dc2626" stroke-width="2"/>
+    
+    <!-- Tech Elements -->
+    <circle cx="40" cy="40" r="4" fill="#dc2626"/>
+    <line x1="30" y1="30" x2="50" y2="50" stroke="#dc2626" stroke-width="2"/>
+    <line x1="50" y1="30" x2="30" y2="50" stroke="#dc2626" stroke-width="2"/>
+  </g>
+  
+  <!-- Company Name -->
+  <text x="110" y="45" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#1f2937">
+    TechHardware Pro
+  </text>
+  
+  <!-- Tagline -->
+  <text x="110" y="70" font-family="Arial, sans-serif" font-size="14" fill="#6b7280">
+    Soluções em Hardware Tecnológico
+  </text>
+</svg>

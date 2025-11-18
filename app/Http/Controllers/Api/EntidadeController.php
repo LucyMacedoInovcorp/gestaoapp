@@ -75,7 +75,10 @@ class EntidadeController extends Controller
 
             $entidade = Entidade::create($validated);
 
-            return response()->json($entidade, 201);
+            return response()->json([
+                'data' => $entidade,
+                'message' => 'Entidade criada com sucesso'
+            ], 201);
         } catch (ValidationException $e) {
             return response()->json(['errors' => $e->errors()], 422);
         } catch (\Exception $e) {
@@ -121,7 +124,10 @@ class EntidadeController extends Controller
 
             $entidade->update($validated);
 
-            return response()->json($entidade);
+            return response()->json([
+                'data' => $entidade,
+                'message' => 'Entidade atualizada com sucesso'
+            ]);
         } catch (ValidationException $e) {
             return response()->json(['errors' => $e->errors()], 422);
         } catch (\Exception $e) {

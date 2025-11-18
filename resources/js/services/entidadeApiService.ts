@@ -51,8 +51,33 @@ export const entidadeApiService = {
 
   // Atualizar entidade
   async atualizar(id: string, entidade: Partial<Entidade>): Promise<Entidade> {
-    const response = await api.put<ApiResponse<Entidade>>(`/entidades/${id}`, entidade)
-    return response.data.data
+    console.log('🌐 entidadeApiService.atualizar chamado')
+    console.log('🆔 ID:', id)
+    console.log('📊 Entidade:', entidade)
+    
+    try {
+      const response = await api.put<ApiResponse<Entidade>>(`/entidades/${id}`, entidade)
+      console.log('✅ Resposta completa da API:', response)
+      console.log('📋 Response.data:', response.data)
+      
+      // Tenta primeiro o formato padrão { data: ... }
+      if (response.data && response.data.data) {
+        console.log('✅ Usando response.data.data:', response.data.data)
+        return response.data.data
+      }
+      
+      // Fallback: se a resposta é diretamente a entidade
+      if (response.data && (response.data as any).id) {
+        console.log('✅ Usando response.data diretamente:', response.data)
+        return response.data as any
+      }
+      
+      console.error('❌ Estrutura de resposta inesperada:', response.data)
+      throw new Error('Resposta da API não contém os dados esperados')
+    } catch (error) {
+      console.error('❌ Erro no entidadeApiService.atualizar:', error)
+      throw error
+    }
   },
 
   // Eliminar entidade

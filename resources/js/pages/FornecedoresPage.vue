@@ -50,14 +50,16 @@ const handleAdd = () => {
 }
 
 const handleEdit = (entidade: Entidade) => {
+  console.log('✏️ handleEdit chamado com entidade:', entidade)
+  console.log('🆔 entidade.id:', entidade.id)
+  console.log('📊 Tipo da entidade.id:', typeof entidade.id)
+  
   currentEntidade.value = entidade
   formTitle.value = 'Editar Fornecedor'
   showForm.value = true
-}
-
-const handleView = (entidade: Entidade) => {
-  // TODO: Implementar modal de visualização
-  console.log('Ver detalhes da entidade:', entidade)
+  
+  console.log('✅ currentEntidade.value definido como:', currentEntidade.value)
+  console.log('🆔 currentEntidade.value.id:', currentEntidade.value.id)
 }
 
 const handleDelete = (entidade: Entidade) => {
@@ -73,6 +75,7 @@ const confirmDelete = async () => {
     await loadEntidades()
     showDeleteConfirm.value = false
     currentEntidade.value = undefined
+    alert('✅ Fornecedor eliminado com sucesso!')
   } catch (error) {
     console.error('Erro ao eliminar entidade:', error)
     alert('Erro ao eliminar entidade. Tente novamente.')
@@ -80,20 +83,34 @@ const confirmDelete = async () => {
 }
 
 const handleFormSubmit = async (data: EntidadeFormData) => {
+  console.log('🔥 FornecedoresPage.handleFormSubmit chamado')
+  console.log('📋 Data recebida:', data)
+  console.log('🏢 currentEntidade.value:', currentEntidade.value)
+  console.log('🆔 currentEntidade.value?.id:', currentEntidade.value?.id)
+  
   try {
     if (currentEntidade.value) {
       // Editar
-      await EntidadesService.update(currentEntidade.value.id!, data)
+      console.log('✏️ Modo edição - ID:', currentEntidade.value.id)
+      if (!currentEntidade.value.id) {
+        throw new Error('ID da entidade não encontrado')
+      }
+      await EntidadesService.update(currentEntidade.value.id, data)
+      alert('✅ Fornecedor atualizado com sucesso!')
     } else {
       // Criar novo
+      console.log('➕ Modo criação')
       await EntidadesService.create(data)
+      alert('✅ Fornecedor criado com sucesso!')
     }
     
     await loadEntidades()
     showForm.value = false
     currentEntidade.value = undefined
   } catch (error) {
-    console.error('Erro ao salvar entidade:', error)
+    console.error('❌ Erro ao salvar entidade:', error)
+    console.error('📊 Tipo do erro:', typeof error)
+    console.error('📋 Error stack:', (error as Error)?.stack)
     alert('Erro ao salvar entidade: ' + (error as Error).message)
   }
 }
@@ -113,7 +130,6 @@ const handleFormCancel = () => {
       :tipo-filtro="TipoEntidade.FORNECEDOR"
       @add="handleAdd"
       @edit="handleEdit"
-      @view="handleView"
       @delete="handleDelete"
     />
 

@@ -69,6 +69,12 @@ export class VIESService {
     // Remove espaços
     const cleanNIF = nif.replace(/\s/g, '')
     
+    // Verifica se é um NIF português apenas numérico (9 dígitos)
+    if (/^\d{9}$/.test(cleanNIF)) {
+      return this.validatePortugueseNIF(cleanNIF)
+    }
+    
+    // Verifica formato europeu com código de país
     // Deve ter pelo menos 4 caracteres (2 letras + 2 números mínimo)
     if (cleanNIF.length < 4) return false
     
@@ -81,6 +87,31 @@ export class VIESService {
     if (!/^\d+$/.test(vatNumber)) return false
     
     return true
+  }
+
+  /**
+   * Valida NIF português (9 dígitos)
+   * @param nif NIF português apenas com números
+   * @returns true se é válido
+   */
+  static validatePortugueseNIF(nif: string): boolean {
+    // Deve ter exatamente 9 dígitos
+    if (!/^\d{9}$/.test(nif)) return false
+    
+    // Primeiro dígito deve ser 1, 2, 3, 5, 6, 7, 8 ou 9
+    const firstDigit = parseInt(nif.charAt(0))
+    if (![1, 2, 3, 5, 6, 7, 8, 9].includes(firstDigit)) return false
+    
+    // Algoritmo de validação do dígito de controlo
+    let sum = 0
+    for (let i = 0; i < 8; i++) {
+      sum += parseInt(nif.charAt(i)) * (9 - i)
+    }
+    
+    const remainder = sum % 11
+    const checkDigit = remainder < 2 ? 0 : 11 - remainder
+    
+    return checkDigit === parseInt(nif.charAt(8))
   }
 
   /**

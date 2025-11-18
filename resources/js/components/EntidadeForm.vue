@@ -3,7 +3,6 @@ import { ref, computed, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -40,20 +39,20 @@ const nifValidation = ref<{ valid: boolean; message: string; data?: any } | null
 
 // Dados do formulário
 const formData = ref<EntidadeFormData>({
-  tipo: props.tipoInicial ? [props.tipoInicial] : (props.entidade?.tipo || []),
-  nif: props.entidade?.nif || '',
-  nome: props.entidade?.nome || '',
-  morada: props.entidade?.morada || '',
-  codigoPostal: props.entidade?.codigoPostal || '',
-  localidade: props.entidade?.localidade || '',
-  paisId: props.entidade?.paisId || 1,
-  telefone: props.entidade?.telefone || '',
-  telemovel: props.entidade?.telemovel || '',
-  website: props.entidade?.website || '',
-  email: props.entidade?.email || '',
-  consentimentoRGPD: props.entidade?.consentimentoRGPD || ConsentimentoRGPD.NAO,
-  observacoes: props.entidade?.observacoes || '',
-  estado: props.entidade?.estado || EstadoEntidade.ATIVO
+  tipo: [],
+  nif: '',
+  nome: '',
+  morada: '',
+  codigoPostal: '',
+  localidade: '',
+  paisId: 1,
+  telefone: '',
+  telemovel: '',
+  website: '',
+  email: '',
+  consentimentoRGPD: ConsentimentoRGPD.NAO,
+  observacoes: '',
+  estado: EstadoEntidade.ATIVO
 })
 
 // Dados
@@ -162,6 +161,49 @@ const validateNIFViaVIES = async (nif: string) => {
 }
 
 // Watchers
+watch(() => props.entidade, (newEntidade) => {
+  // Atualizar formData quando a entidade prop mudar
+  if (newEntidade) {
+    formData.value = {
+      tipo: newEntidade.tipo || [],
+      nif: newEntidade.nif || '',
+      nome: newEntidade.nome || '',
+      morada: newEntidade.morada || '',
+      codigoPostal: newEntidade.codigoPostal || '',
+      localidade: newEntidade.localidade || '',
+      paisId: newEntidade.paisId || 1,
+      telefone: newEntidade.telefone || '',
+      telemovel: newEntidade.telemovel || '',
+      website: newEntidade.website || '',
+      email: newEntidade.email || '',
+      consentimentoRGPD: newEntidade.consentimentoRGPD || ConsentimentoRGPD.NAO,
+      observacoes: newEntidade.observacoes || '',
+      estado: newEntidade.estado || EstadoEntidade.ATIVO
+    }
+  } else {
+    // Limpar formulário para nova entidade
+    formData.value = {
+      tipo: props.tipoInicial ? [props.tipoInicial] : [],
+      nif: '',
+      nome: '',
+      morada: '',
+      codigoPostal: '',
+      localidade: '',
+      paisId: 1,
+      telefone: '',
+      telemovel: '',
+      website: '',
+      email: '',
+      consentimentoRGPD: ConsentimentoRGPD.NAO,
+      observacoes: '',
+      estado: EstadoEntidade.ATIVO
+    }
+  }
+  // Limpar erros e validação
+  errors.value = {}
+  nifValidation.value = null
+}, { immediate: true })
+
 watch(() => formData.value.nif, (newNIF) => {
   if (newNIF && VIESService.validateNIFFormat(newNIF)) {
     setTimeout(() => {
@@ -188,6 +230,12 @@ const toggleTipo = (tipo: TipoEntidade, checked: boolean) => {
       formData.value.tipo.push(tipo)
     }
   } else {
+    // Impedir desmarcar se for o último tipo selecionado
+    if (formData.value.tipo.length <= 1) {
+      alert('Deve selecionar pelo menos um tipo (Cliente ou Fornecedor)')
+      return
+    }
+    
     const index = formData.value.tipo.indexOf(tipo)
     if (index > -1) {
       formData.value.tipo.splice(index, 1)
@@ -217,20 +265,34 @@ const onSubmit = async () => {
         <Label class="text-sm font-medium">Tipo *</Label>
         <div class="flex gap-4 mt-2">
           <div class="flex items-center space-x-2">
-            <Checkbox 
+            <input 
+              type="checkbox" 
               id="tipo-cliente"
               :checked="formData.tipo.includes(TipoEntidade.CLIENTE)"
-              @update:checked="(checked: boolean) => toggleTipo(TipoEntidade.CLIENTE, checked)"
+              @change="(e) => toggleTipo(TipoEntidade.CLIENTE, (e.target as HTMLInputElement).checked)"
+              class="h-4 w-4 text-primary bg-white border-gray-300 rounded focus:ring-primary focus:ring-2"
             />
-            <Label for="tipo-cliente">Cliente</Label>
+            <label 
+              for="tipo-cliente"
+              class="cursor-pointer text-sm font-medium text-gray-700"
+            >
+              Cliente
+            </label>
           </div>
           <div class="flex items-center space-x-2">
-            <Checkbox 
+            <input 
+              type="checkbox" 
               id="tipo-fornecedor"
               :checked="formData.tipo.includes(TipoEntidade.FORNECEDOR)"
-              @update:checked="(checked: boolean) => toggleTipo(TipoEntidade.FORNECEDOR, checked)"
+              @change="(e) => toggleTipo(TipoEntidade.FORNECEDOR, (e.target as HTMLInputElement).checked)"
+              class="h-4 w-4 text-primary bg-white border-gray-300 rounded focus:ring-primary focus:ring-2"
             />
-            <Label for="tipo-fornecedor">Fornecedor</Label>
+            <label 
+              for="tipo-fornecedor"
+              class="cursor-pointer text-sm font-medium text-gray-700"
+            >
+              Fornecedor
+            </label>
           </div>
         </div>
         <p v-if="errors.tipo" class="text-sm text-red-500 mt-1">{{ errors.tipo }}</p>

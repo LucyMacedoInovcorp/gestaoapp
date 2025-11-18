@@ -16,7 +16,7 @@ const pageInfo = computed(() => {
   const config = {
     'financeiro': {
       title: 'Financeiro',
-      description: 'Gestão financeira e de pagamentos',
+      description: 'Sistema financeiro e de pagamentos',
       icon: CreditCard,
       features: [
         'Contas a Pagar',
@@ -27,7 +27,7 @@ const pageInfo = computed(() => {
     },
     'bancos': {
       title: 'Bancos',
-      description: 'Gestão de contas bancárias',
+      description: 'Sistema de contas bancárias',
       icon: Building,
       features: [
         'Contas Bancárias',
@@ -38,7 +38,7 @@ const pageInfo = computed(() => {
     },
     'documentos': {
       title: 'Documentos',
-      description: 'Gestão de documentos',
+      description: 'Sistema de documentos',
       icon: Building,
       features: [
         'Faturas',
